@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Dashboard - Control Panel</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f4f4f4; }
+        .container { background: white; padding: 20px; border-radius: 8px; max-width: 600px; margin: auto; }
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        button { padding: 10px; cursor: pointer; border: none; border-radius: 4px; }
+        .admin { background: #dc3545; color: white; }
+        .manager { background: #ffc107; }
+        .user { background: #17a2b8; color: white; }
+        #token-box { word-break: break-all; background: #eee; padding: 10px; margin-top: 10px; font-size: 12px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Control Panel (RBAC)</h1>
+        <p>Logged in Token:</p>
+        <div id="token-box"></div>
+
+        <div class="btn-group">
+            <button class="user" onclick="accessRoute('profile')">Access Profile</button>
+            <button class="manager" onclick="accessRoute('manager')">Access Manager Page</button>
+            <button class="admin" onclick="accessRoute('admin')">Access Admin Page</button>
+        </div>
+
+        <h3 id="status" style="margin-top: 30px;">Response:</h3>
+        <pre id="response-data" style="background: #222; color: #0f0; padding: 15px; border-radius: 5px; min-height: 50px;"></pre>
+        
+        <button onclick="localStorage.clear(); window.location.href='login.html'" style="margin-top:20px; background:#666; color:white;">Logout</button>
+    </div>
+
+    <script>
+        // Show the token on the screen
+        const token = localStorage.getItem('token');
+        document.getElementById('token-box').innerText = token || "No Token Found! Please login.";
+
+        async function accessRoute(role) {
+            const res = await fetch(`/api/${role}`, {
+                method: 'GET',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const result = await res.json();
+            document.getElementById('response-data').innerText = JSON.stringify(result, null, 2);
+            
+            if (res.status === 403 || res.status === 401) {
+                document.getElementById('status').style.color = "red";
+                document.getElementById('status').innerText = "Response: Access Denied!";
+            } else {
+                document.getElementById('status').style.color = "green";
+                document.getElementById('status').innerText = "Response: Access Granted!";
+            }
+        }
+    </script>
+</body>
+</html>

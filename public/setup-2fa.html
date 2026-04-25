@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Setup 2FA - Secure Auth</title>
+    <style>
+        body { font-family: Arial; text-align: center; margin-top: 50px; background: #f4f4f4; }
+        .card { background: white; padding: 30px; border-radius: 8px; display: inline-block; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        img { margin: 20px 0; border: 1px solid #ddd; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; cursor: pointer; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Step 2: Secure Your Account</h2>
+        <p>Scan this QR code with your Authenticator App [cite: 33, 97, 98]</p>
+        <div id="qr-container">Loading QR Code...</div>
+        <br>
+        <button onclick="window.location.href='login.html'">I have scanned it, Go to Login</button>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const email = urlParams.get('email');
+        
+        // Fetch and display the QR code directly in the page [cite: 41, 119]
+        if (email) {
+            fetch(`/api/auth/qr/${email}`)
+                .then(res => res.text())
+                .then(html => {
+                    document.getElementById('qr-container').innerHTML = html;
+                });
+        }
+    </script>
+</body>
+</html>
